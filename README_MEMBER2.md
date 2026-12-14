@@ -268,3 +268,14 @@ The final command schema and backend interface must be coordinated with the othe
 ## 15. Conclusion
 
 The Member 2 Generative AI and LLM Integration module provides natural-language action processing, structured JSON command generation, context-aware instruction handling, ambiguity detection, environment change prediction, reusable prompt templates, input validation, API error handling, and AI-generated simulation explanations for the WorldForge project.
+## 16. Backend Integration Preparation – 14 December 2026
+
+The Member 2 function interfaces were reviewed and verified in preparation for backend integration.
+
+- Confirmed the Gemini model configuration as `gemini-2.5-flash`.
+- Verified `process_action(user_instruction, action_history=None)` for natural-language action processing.
+- Confirmed that action history is accepted as a Python list for context-aware processing.
+- Verified `generate_simulation_explanation(action, parameters, environment_result)` for generating explanations from actual simulation results.
+- Reviewed the backend Member-C branch and identified the current dummy action response.
+- Full backend integration, simulation state format confirmation, and action history coordination remain pending.
+
