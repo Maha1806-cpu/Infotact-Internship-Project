@@ -1,33 +1,36 @@
-
 # WORLDFORGE Action-Conditioned Generative World Model Simulator
 
 ## Member 2 - Development Progress
 
-The Generative AI module integrates Google Gemini API
-with the WorldForge simulation system.
+The Generative AI module integrates the Google Gemini API with the WorldForge simulation system.
 
-The Action Processor converts natural language
-instructions into structured simulation actions.
+The Action Processor converts natural-language instructions into structured simulation actions. It supports action validation, ambiguity handling, contextual action history, and current simulation state.
 
-Prompt templates improve the consistency of AI responses.
-
-The Explanation Processor generates AI-based
-explanations for simulation actions.
-
-Individual Python test scripts are used to verify
-the functionality of the implemented components.
+The Explanation Processor generates natural-language explanations of simulation actions, while the Prediction Processor predicts possible environment changes based on the requested action.
 
 ## Implemented Features
 
-- Natural language instruction processing using Google Gemini.
+- Natural-language instruction processing using Google Gemini.
 - Structured action generation and validation.
 - Context-aware action processing using recent action history.
+- State-aware action processing using the current simulation state.
 - Support for MOVE_FORWARD and MOVE_BACKWARD.
 - Support for TURN_LEFT and TURN_RIGHT.
 - Support for PICK_OBJECT and DROP_OBJECT.
+- Support for STOP.
 - Clarification handling for ambiguous instructions.
 - AI-generated simulation explanations.
-- Error handling and input validation.
+- AI-based environment change predictions.
+- Input validation and error handling.
+- Retry handling for temporary Gemini service unavailability.
+
+## Generative AI Modules
+
+- `gemini_client.py` - Configures the Google Gemini API client.
+- `action_processor.py` - Converts natural-language instructions into structured actions.
+- `prompts.py` - Contains prompt templates for action processing, explanations, and predictions.
+- `explanation_processor.py` - Generates explanations for simulation actions.
+- `prediction_processor.py` - Predicts possible environment changes based on actions.
 
 ## Technologies Used
 
@@ -38,14 +41,26 @@ the functionality of the implemented components.
 
 ## Testing
 
-The following test scripts are used to verify the implemented components:
+The following test scripts verify the implemented components:
 
-- test_action_processor.py
-- test_context_aware.py
-- test_ambiguity.py
-- test_explanation_processor.py
-- test_prediction_processor.py
+- `test_gemini.py`
+- `test_action_processor.py`
+- `test_context_aware.py`
+- `test_ambiguity.py`
+- `test_explanation_processor.py`
+- `test_prediction_processor.py`
+- `test_state_aware.py`
+
+The state-aware test suite includes five automated tests covering current-state input, combined history and state, backward compatibility, and invalid context validation.
+
+## Backend Integration Note
+
+The Member 2 modules are ready for backend integration.
+
+The backend should pass the current simulation state and recent action history to the Action Processor. It should also call the Prediction Processor after a successful simulation action and return the prediction in the API response.
+
+Complete end-to-end integration requires the corresponding backend updates.
 
 ## Development Role
 
-Member 2 - Generative AI and LLM Integration
+**Member 2 - Generative AI and LLM Integration**
