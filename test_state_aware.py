@@ -1,17 +1,14 @@
-from unittest.mock import patch, Mock
+﻿from unittest.mock import patch
 
 from genai_module.action_processor import process_action
 
 
-def fake_gemini_response():
-    response = Mock()
-    response.text = (
-        '{"valid": true, '
-        '"action": "MOVE_FORWARD", '
-        '"parameters": {"distance": 3}, '
-        '"explanation": "Move forward by 3 units."}'
-    )
-    return response
+FAKE_RESPONSE = (
+    '{"valid": true, '
+    '"action": "MOVE_FORWARD", '
+    '"parameters": {"distance": 3}, '
+    '"explanation": "Move forward by 3 units."}'
+)
 
 
 def test_state_reaches_gemini():
@@ -23,8 +20,8 @@ def test_state_reaches_gemini():
     }
 
     with patch(
-        "genai_module.action_processor.client.models.generate_content",
-        return_value=fake_gemini_response()
+        "genai_module.action_processor.generate_response",
+        return_value=FAKE_RESPONSE
     ) as mock_generate:
 
         result = process_action(
@@ -32,11 +29,12 @@ def test_state_reaches_gemini():
             current_state=state
         )
 
-        prompt = mock_generate.call_args.kwargs["contents"]
+        prompt = mock_generate.call_args.args[0]
 
         assert result["valid"] is True
         assert '"direction": "WEST"' in prompt
         assert "Move forward by 3 steps" in prompt
+        assert mock_generate.call_args.kwargs["response_mime_type"] == "application/json"
 
     print("PASS: Current state reaches Gemini.")
 
@@ -57,8 +55,8 @@ def test_history_and_state_together():
     }
 
     with patch(
-        "genai_module.action_processor.client.models.generate_content",
-        return_value=fake_gemini_response()
+        "genai_module.action_processor.generate_response",
+        return_value=FAKE_RESPONSE
     ) as mock_generate:
 
         result = process_action(
@@ -67,7 +65,7 @@ def test_history_and_state_together():
             current_state=state
         )
 
-        prompt = mock_generate.call_args.kwargs["contents"]
+        prompt = mock_generate.call_args.args[0]
 
         assert result["valid"] is True
         assert "MOVE_FORWARD" in prompt
@@ -78,13 +76,13 @@ def test_history_and_state_together():
 
 def test_old_call_without_context():
     with patch(
-        "genai_module.action_processor.client.models.generate_content",
-        return_value=fake_gemini_response()
+        "genai_module.action_processor.generate_response",
+        return_value=FAKE_RESPONSE
     ) as mock_generate:
 
         result = process_action("Move forward by 3 steps")
 
-        prompt = mock_generate.call_args.kwargs["contents"]
+        prompt = mock_generate.call_args.args[0]
 
         assert result["valid"] is True
         assert "User instruction:" in prompt
@@ -94,7 +92,7 @@ def test_old_call_without_context():
 
 def test_invalid_state():
     with patch(
-        "genai_module.action_processor.client.models.generate_content"
+        "genai_module.action_processor.generate_response"
     ) as mock_generate:
 
         result = process_action(
@@ -110,7 +108,7 @@ def test_invalid_state():
 
 def test_invalid_history():
     with patch(
-        "genai_module.action_processor.client.models.generate_content"
+        "genai_module.action_processor.generate_response"
     ) as mock_generate:
 
         result = process_action(

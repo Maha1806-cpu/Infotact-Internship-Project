@@ -1,6 +1,4 @@
-﻿import time
-
-from genai_module.gemini_client import client
+﻿from genai_module.gemini_client import generate_response
 from genai_module.prompts import build_prediction_prompt
 
 
@@ -81,28 +79,13 @@ def predict_environment_changes(
         current_state
     )
 
-    for attempt in range(3):
-        try:
-            response = client.models.generate_content(
-                model="gemini-3.5-flash-lite",
-                contents=prompt
-            )
+    try:
+        response_text = generate_response(prompt)
 
-            if not response.text:
-                return "Unable to generate environment prediction."
+        if not response_text:
+            return "Unable to generate environment prediction."
 
-            return response.text.strip()
+        return response_text.strip()
 
-        except Exception as error:
-            error_message = str(error)
-
-            if "503" in error_message or "UNAVAILABLE" in error_message:
-                if attempt < 2:
-                    time.sleep(2)
-                    continue
-
-                return "Gemini service is temporarily busy. Please try again later."
-
-            return f"Prediction generation failed: {error_message}"
-
-    return "Unable to generate environment prediction."
+    except Exception as error:
+        return f"Prediction generation failed: {error}"

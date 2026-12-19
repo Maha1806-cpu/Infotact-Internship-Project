@@ -1,5 +1,11 @@
 .env
 __pycache__/
 *.py[cod]
-
 genai_module/action_processor_backup.py
+.venv-worldforge/
+checkpoints/
+outputs/
+data/generated/
+*.pt
+*.pth
+*.safetensors

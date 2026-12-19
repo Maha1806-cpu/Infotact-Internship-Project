@@ -1,4 +1,4 @@
-﻿from unittest.mock import Mock, patch
+﻿from unittest.mock import patch
 
 from genai_module.prediction_processor import (
     predict_environment_changes,
@@ -32,17 +32,14 @@ def test_invalid_state():
 
 
 def test_state_reaches_prediction_prompt():
-    response = Mock()
-    response.text = "The robot may move forward."
-
     with patch(
         "genai_module.prediction_processor.build_prediction_prompt",
         return_value="test prompt"
     ) as mock_prompt:
 
         with patch(
-            "genai_module.prediction_processor.client.models.generate_content",
-            return_value=response
+            "genai_module.prediction_processor.generate_response",
+            return_value="The robot may move forward."
         ) as mock_generate:
 
             result = predict_environment_changes(
@@ -57,24 +54,21 @@ def test_state_reaches_prediction_prompt():
                 VALID_STATE
             )
 
-            mock_generate.assert_called_once()
+            mock_generate.assert_called_once_with("test prompt")
             assert result == "The robot may move forward."
 
     print("PASS: Current state reaches prediction prompt.")
 
 
 def test_old_call_without_state():
-    response = Mock()
-    response.text = "Prediction generated."
-
     with patch(
         "genai_module.prediction_processor.build_prediction_prompt",
         return_value="test prompt"
     ) as mock_prompt:
 
         with patch(
-            "genai_module.prediction_processor.client.models.generate_content",
-            return_value=response
+            "genai_module.prediction_processor.generate_response",
+            return_value="Prediction generated."
         ):
 
             result = predict_environment_changes(
@@ -95,7 +89,7 @@ def test_old_call_without_state():
 
 def test_invalid_state_stops_gemini_call():
     with patch(
-        "genai_module.prediction_processor.client.models.generate_content"
+        "genai_module.prediction_processor.generate_response"
     ) as mock_generate:
 
         result = predict_environment_changes(

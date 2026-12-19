@@ -1,8 +1,7 @@
-
+﻿
 import json
-import time
 
-from genai_module.gemini_client import client
+from genai_module.gemini_client import generate_response
 from genai_module.prompts import (
     build_action_prompt,
     build_contextual_action_prompt
@@ -122,37 +121,19 @@ def process_action(
     except (TypeError, ValueError):
         return invalid_response("Invalid simulation context data.")
 
-    for attempt in range(3):
-        try:
-            response = client.models.generate_content(
-                model="gemini-3.5-flash-lite",
-                contents=prompt,
-                config={"response_mime_type": "application/json"}
-            )
+    try:
+        response_text = generate_response(
+            prompt,
+            response_mime_type="application/json"
+        )
 
-            if not response.text:
-                return invalid_response(
-                    "Gemini returned an empty response."
-                )
+        result = json.loads(response_text)
+        return validate_action_result(result)
 
-            result = json.loads(response.text)
-            return validate_action_result(result)
+    except json.JSONDecodeError:
+        return invalid_response("Gemini returned invalid JSON.")
 
-        except json.JSONDecodeError:
-            return invalid_response("Gemini returned invalid JSON.")
+    except Exception as error:
+        return invalid_response(f"Gemini API error: {error}")
 
-        except Exception as error:
-            error_message = str(error)
 
-            if "503" in error_message or "UNAVAILABLE" in error_message:
-                if attempt < 2:
-                    time.sleep(2)
-                    continue
-
-                return invalid_response(
-                    "Gemini service is temporarily busy. Please try again later."
-                )
-
-            return invalid_response(f"Gemini API error: {error_message}")
-
-    return invalid_response("Unable to process the instruction.")
